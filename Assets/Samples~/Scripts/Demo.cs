@@ -22,17 +22,19 @@ public class Demo : MonoBehaviour
         var openEvents = SDSettings.Instance.OpenEvents;
         var keyEvent = openEvents?.OfType<KeyEventDetectorFactory>()
             .FirstOrDefault(factory => factory.Shortcut.IsEnable);
-        var hasOtherInput = openEvents?.Any(factory => factory != null && (factory switch
-        {
-            KeyEventDetectorFactory => false,
-            MultiTapEventDetectorFactory tap => tap.TapEvent.IsEnable,
-            _ => true
-        })) == true;
-        _textMesh.text = keyEvent != null
-            ? $"Press {keyEvent.Shortcut}"
-            : hasOtherInput
-                ? "Use the configured input to open SmartDebugger"
-                : "Automatic opening is disabled. Configure Open Events in SDSettings.";
+        var hasTapInput = openEvents?.OfType<MultiTapEventDetectorFactory>()
+            .Any(factory => factory.TapEvent.IsEnable) == true;
+        var hasCustomFactory = openEvents?.Any(factory => factory != null
+            && factory is not KeyEventDetectorFactory
+            && factory is not MultiTapEventDetectorFactory) == true;
+        if (keyEvent != null)
+            _textMesh.text = $"Press {keyEvent.Shortcut}";
+        else if (hasTapInput)
+            _textMesh.text = "Use the configured tap gesture to open SmartDebugger";
+        else if (hasCustomFactory)
+            _textMesh.text = "Custom opening conditions are configured. Check their settings and implementation.";
+        else
+            _textMesh.text = "Automatic opening is disabled. Configure Open Events in SDSettings.";
     }
 
     private void Update()
