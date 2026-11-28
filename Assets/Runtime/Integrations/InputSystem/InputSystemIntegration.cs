@@ -1,16 +1,27 @@
 using UnityEngine;
 using UnityEngine.InputSystem.UI;
+using UnityEngine.Scripting;
+
+[assembly: AlwaysLinkAssembly]
 
 namespace SmartDebugger
 {
-    internal static class InputSystemIntegration
+    [Preserve]
+    public sealed class InputSystemIntegration : InputIntegration
     {
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void Register()
+        public override IEventDetector CreateKeyDetector(KeyShortcut shortcut)
         {
-            EventDetectorFactory.KeyDetectorFactory = shortcut => new InputSystemKeyEventDetector(shortcut);
-            EventDetectorFactory.TapDetectorFactory = tap => new InputSystemMultiTapEventDetector(tap);
-            EventDetectorFactory.AddInputModule = go => go.AddComponent<InputSystemUIInputModule>();
+            return shortcut.IsEnable ? new InputSystemKeyEventDetector(shortcut) : null;
+        }
+
+        public override IEventDetector CreateMultiTapDetector(TapEvent tapEvent)
+        {
+            return tapEvent.IsEnable ? new InputSystemMultiTapEventDetector(tapEvent) : null;
+        }
+
+        public override void AddInputModule(GameObject eventSystem)
+        {
+            eventSystem.AddComponent<InputSystemUIInputModule>();
         }
     }
 }

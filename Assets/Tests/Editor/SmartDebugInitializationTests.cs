@@ -65,10 +65,22 @@ namespace SmartDebugger.Tests
         }
 
         [Test]
+        public void InputBackendIsSelectedAutomatically()
+        {
+            var expectedType = Type.GetType("SmartDebugger.InputSystemIntegration, Unity.SmartDebugger.InputSystem");
+            var integration = InputIntegration.CreateDefault();
+            if (expectedType == null)
+                Assert.That(integration, Is.Null);
+            else
+                Assert.That(integration.GetType(), Is.EqualTo(expectedType));
+        }
+
+        [Test]
         public void InstanceInitializesWhenAutoInitializeIsEnabled()
         {
             SetSetting("_autoInitialize", true);
             Assert.That(SmartDebug.Instance, Is.Not.Null);
         }
     }
+
 }

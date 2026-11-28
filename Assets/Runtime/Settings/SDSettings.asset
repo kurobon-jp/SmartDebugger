@@ -17,16 +17,11 @@ MonoBehaviour:
   _pauseOnDebugMenu: 0
   _autoGenerateEventSystem: 1
   _showErrorIndicator: 1
-  _openShortcut:
-    KeyCode: 282
-    Modifiers: 3
-  _closeShortcut:
-    KeyCode: 27
-    Modifiers: 0
-  _openTapEvent:
-    TouchCount: 3
-    TapCount: 3
-    Interval: 0.5
+  _openEvents:
+  - {fileID: 11400000, guid: 67a0bcc888844b0caec3b651222dc98d, type: 2}
+  - {fileID: 11400000, guid: a1cca4f04b4e492e9c655c00fb352482, type: 2}
+  _closeEvents:
+  - {fileID: 11400000, guid: 9dea49c221c64164b454fe8b927bcce3, type: 2}
   _mainTabContents:
   - {fileID: 2943127833382857417, guid: a33947c0780454d49ab73077a21d2e35, type: 3}
   - {fileID: 1815473358258955133, guid: 38d0c6f37a4dd44ce86893b2e0014830, type: 3}

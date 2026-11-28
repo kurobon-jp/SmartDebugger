@@ -28,23 +28,8 @@ namespace SmartDebugger
         [SerializeField] private bool _showErrorIndicator = true;
         [SerializeField, Min(1)] private int _maxLogEntries = 1000;
 
-        [SerializeField] private KeyShortcut _openShortcut = new()
-        {
-            KeyCode = KeyCode.F1,
-            Modifiers = ModifierKeys.Ctrl | ModifierKeys.Shift
-        };
-
-        [SerializeField] private KeyShortcut _closeShortcut = new()
-        {
-            KeyCode = KeyCode.Escape
-        };
-
-        [SerializeField] private TapEvent _openTapEvent = new()
-        {
-            TouchCount = 3,
-            TapCount = 3,
-            Interval = 0.5f
-        };
+        [SerializeField] private EventDetectorFactory[] _openEvents;
+        [SerializeField] private EventDetectorFactory[] _closeEvents;
 
         [SerializeField] private MainTabContent[] _mainTabContents;
         [SerializeField] private GameObject[] _prefabs;
@@ -56,9 +41,8 @@ namespace SmartDebugger
         public bool IsAutoGenerateEventSystem => _autoGenerateEventSystem;
         public bool IsShowErrorIndicator => _showErrorIndicator;
         public int MaxLogEntries => Math.Max(1, _maxLogEntries);
-        public KeyShortcut OpenShortcut => _openShortcut;
-        public KeyShortcut CloseShortcut => _closeShortcut;
-        public TapEvent OpenTapEvent => _openTapEvent;
+        public EventDetectorFactory[] OpenEvents => _openEvents;
+        public EventDetectorFactory[] CloseEvents => _closeEvents;
         public MainTabContent[] MainTabContents => _mainTabContents;
         public int CanvasSortingOrder => _canvasSortingOrder;
         public BugReporter BugReporter => _bugReporter;

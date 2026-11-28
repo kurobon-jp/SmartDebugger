@@ -8,6 +8,7 @@ namespace SmartDebugger
     public class SmartDebug : MonoBehaviour
     {
         private static SmartDebug _instance;
+        private InputIntegration _inputIntegration;
 
         [SerializeField] private SDCanvas _canvas;
         [SerializeField] private ErrorIndicator _indicator;
@@ -66,37 +67,35 @@ namespace SmartDebugger
         private void Awake()
         {
             var settings = SDSettings.Instance;
+            _inputIntegration = InputIntegration.CreateDefault();
+            _inputIntegration?.Initialize();
             LogReceiver = new LogReceiver(settings.MaxLogEntries);
             FrameRecorder = new FrameRecorder();
             if (settings.IsAutoGenerateEventSystem && EventSystem.current == null)
             {
                 var go = new GameObject("EventSystem");
                 go.AddComponent<EventSystem>();
-                if (EventDetectorFactory.AddInputModule != null)
-                    EventDetectorFactory.AddInputModule(go);
+                if (_inputIntegration != null)
+                    _inputIntegration.AddInputModule(go);
                 else
                     go.AddComponent<StandaloneInputModule>();
             }
 
-            var openShortcut = settings.OpenShortcut;
-            if (openShortcut.IsEnable)
-            {
-                _openEventDetectors.Add(EventDetectorFactory.CreateKeyEventDetector(openShortcut));
-            }
-
-            var closeShortcut = settings.CloseShortcut;
-            if (closeShortcut.IsEnable)
-            {
-                _closeEventDetectors.Add(EventDetectorFactory.CreateKeyEventDetector(closeShortcut));
-            }
-
-            var openTapEvent = settings.OpenTapEvent;
-            if (openTapEvent.IsEnable)
-            {
-                _openEventDetectors.Add(EventDetectorFactory.CreateMultiTapEventDetector(openTapEvent));
-            }
+            CreateEventDetectors(settings.OpenEvents, _openEventDetectors, _inputIntegration);
+            CreateEventDetectors(settings.CloseEvents, _closeEventDetectors, _inputIntegration);
 
             LogReceiver.OnAdded += OnLogAdded;
+        }
+
+        private static void CreateEventDetectors(EventDetectorFactory[] assets, List<IEventDetector> detectors, InputIntegration inputIntegration)
+        {
+            if (assets == null) return;
+            foreach (var asset in assets)
+            {
+                if (asset == null) continue;
+                var detector = asset.CreateDetector(inputIntegration);
+                if (detector != null) detectors.Add(detector);
+            }
         }
 
         private void OnLogAdded(LogEntry entry)
