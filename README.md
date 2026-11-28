@@ -57,7 +57,13 @@ SimpleScroll, uGUI, Image Conversion, and Screen Capture are declared dependenci
 3. Leave **Auto Initialize** enabled and enter Play mode or launch your build.
 4. Open the menu with **Ctrl + Shift + F1**, or **three-finger triple tap** on a touch device. Press **Escape** to close it on a keyboard.
 
-The default touch gesture allows up to **0.5 seconds** between taps. Shortcuts and gestures are configurable in `SDSettings`.
+The default touch gesture allows up to **0.5 seconds** between taps. Assign detector assets to **Open Events** and **Close Events** in `SDSettings`. Any matching detector opens or closes the menu. Empty lists disable automatic detection for that action.
+
+Create assets with **Assets → Create → SmartDebugger → Event Detectors → Key / Multi Tap**, then edit their shortcut or tap conditions. Duplicate the supplied default assets into your project before customizing them. Both asset types automatically use Input System when its package is installed and enabled in Player Settings; otherwise they use Legacy Input. No input backend asset or manual selection is required.
+
+For custom input, derive a ScriptableObject from `EventDetectorFactory` and implement `CreateDetector(InputIntegration inputIntegration = null)` to return a fresh `IEventDetector`. Implement `IsTriggered()` on that runtime detector; keep counters and timestamps there rather than on the shared asset. Returning `null` disables a detector. Assign the custom asset to either settings list. Detectors are created during SmartDebug initialization. The automatically selected `InputIntegration` is passed directly to each factory. Standard factories call its `CreateKeyDetector` or `CreateMultiTapDetector` method; no static backend registration is used.
+
+Settings created before detector factory assets were introduced must be configured with equivalent assets in **Open Events** and **Close Events**.
 
 For manual initialization, disable **Auto Initialize** and call `SmartDebug.Initialize()` before accessing `SmartDebug.Instance`. Explicit initialization works regardless of this setting; accessing `Instance` alone does not initialize the debugger when the setting is disabled. The settings asset must still be registered in Preloaded Assets.
 
@@ -193,8 +199,7 @@ The integration lives in `Unity.SmartDebugger.InstantReplay`. Add that assembly 
 | **Auto Generate EventSystem** | Create an EventSystem when none exists. |
 | **Show Error Indicator** | Show an error indication while the menu is closed. |
 | **Max Log Entries** | Limit retained and pending logs; default `1000`. |
-| **Open / Close Shortcut** | Configure keyboard shortcuts. |
-| **Open Tap Event** | Configure the touch gesture. |
+| **Open / Close Events** | Assign detector factory assets for keyboard shortcuts, touch gestures, or custom conditions. |
 | **Main Tab Contents** | Choose the menu's tabs. |
 | **Canvas Sorting Order** | Set the overlay's canvas order; default `100`. |
 | **Bug Reporter** | Choose the report destination. |
@@ -205,7 +210,7 @@ The integration lives in `Unity.SmartDebugger.InstantReplay`. Add that assembly 
 
 ### Input backends
 
-Legacy input works without Input System. When Input System is installed and enabled in **Player Settings → Active Input Handling**, `Unity.SmartDebugger.InputSystem` is enabled automatically. With **Both** selected, SmartDebugger uses Input System.
+Legacy input works without Input System. When Input System is installed and enabled in **Player Settings → Active Input Handling**, SmartDebugger automatically uses its optional Input System integration. With **Both** selected, Input System is used. Backend discovery and initialization happen in `SmartDebug.Awake()` before detectors and the EventSystem are created. Existing EventSystems are left unchanged.
 
 ### Release builds
 

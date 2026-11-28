@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using SmartDebugger;
 using UnityEngine;
 using Random = UnityEngine.Random;
@@ -18,7 +19,10 @@ public class Demo : MonoBehaviour
         SmartDebug.Instance.AddFieldLayout(_cameraFields);
         SmartDebug.Instance.AddFieldLayout(_supportedTypeFields);
         
-        _textMesh.text = $"Press {SDSettings.Instance.OpenShortcut}";
+        var keyEvent = SDSettings.Instance.OpenEvents?.OfType<KeyEventDetectorFactory>().FirstOrDefault();
+        _textMesh.text = keyEvent != null
+            ? $"Press {keyEvent.Shortcut}"
+            : "Use the configured gesture to open SmartDebugger";
     }
 
     private void Update()

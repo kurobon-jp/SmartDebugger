@@ -1,26 +1,16 @@
-using System;
 using UnityEngine;
 
 namespace SmartDebugger
 {
-    internal static class EventDetectorFactory
+    public interface IEventDetector
     {
-        internal static Func<KeyShortcut, IEventDetector> KeyDetectorFactory;
-        internal static Func<TapEvent, IEventDetector> TapDetectorFactory;
-        internal static Action<GameObject> AddInputModule;
+        bool IsTriggered();
+    }
 
-        public static IEventDetector CreateKeyEventDetector(KeyShortcut shortcut)
-        {
-            return KeyDetectorFactory != null
-                ? KeyDetectorFactory(shortcut)
-                : new LegacyKeyEventDetector(shortcut);
-        }
-
-        public static IEventDetector CreateMultiTapEventDetector(TapEvent tapEvent)
-        {
-            return TapDetectorFactory != null
-                ? TapDetectorFactory(tapEvent)
-                : new LegacyMultiTapEventDetector(tapEvent);
-        }
+    /// <summary>Stores detector configuration and creates independent runtime state.</summary>
+    public abstract class EventDetectorFactory : ScriptableObject
+    {
+        /// <summary>Creates a fresh detector, or returns null when disabled.</summary>
+        public abstract IEventDetector CreateDetector(InputIntegration inputIntegration = null);
     }
 }
