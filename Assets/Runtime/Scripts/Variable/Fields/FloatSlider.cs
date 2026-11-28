@@ -10,15 +10,25 @@ namespace SmartDebugger
         [SerializeField] private Slider _slider;
 
         private FloatVariable _variable;
+        private bool _isBinding;
 
         // Start is called once before the first execution of Update after the MonoBehaviour is created
         public void Bind(FloatVariable variable)
         {
             _variable = variable;
             _title.text = variable.Title;
-            _slider.minValue = variable.MinValue;
-            _slider.maxValue = variable.MaxValue;
-            _slider.value = variable.Value;
+            _isBinding = true;
+            try
+            {
+                // Range changes can invoke OnSlide before binding is complete.
+                _slider.minValue = variable.MinValue;
+                _slider.maxValue = variable.MaxValue;
+                _slider.SetValueWithoutNotify(variable.Value);
+            }
+            finally
+            {
+                _isBinding = false;
+            }
             _slider.interactable = variable.Interactable;
             _value.text = variable.TextValue;
             variable.OnValueChanged -= OnValueChanged;
@@ -54,6 +64,8 @@ namespace SmartDebugger
 
         public void OnSlide(float value)
         {
+            if (_isBinding) return;
+
             _variable.Value = value;
             _value.text = _variable.TextValue;
         }
