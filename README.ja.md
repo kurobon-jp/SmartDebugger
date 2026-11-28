@@ -57,7 +57,13 @@ SimpleScroll、uGUI、Image Conversion、Screen Captureは依存関係として�
 3. **Auto Initialize**を有効にしたまま、Playモードまたはビルドを起動します。
 4. **Ctrl + Shift + F1**、またはタッチ端末の**3本指で3回タップ**でメニューを開きます。キーボードでは**Escape**で閉じられます。
 
-既定のタッチ操作では、タップ間の間隔は最大 **0.5秒**です。ショートカットとジェスチャーは`SDSettings`で変更できます。
+既定のタッチ操作では、タップ間の間隔は最大 **0.5秒**です。`SDSettings`の **Open Events**と **Close Events**に検知用のFactoryアセットを設定します。いずれかの条件が成立するとメニューを開閉します。配列を空にすると、その操作の自動検知は無効になります。
+
+**Assets → Create → SmartDebugger → Event Detectors → Key / Multi Tap**からアセットを作成し、キーやタップ条件を設定してください。同梱の標準アセットを変更する場合は、先にプロジェクト内へ複製します。Input Systemがインストールされ、Player Settingsで有効なら自動でInput Systemを使い、それ以外はLegacy Inputを使います。入力方式の選択や連携用アセットの設定は不要です。
+
+独自の入力条件を追加するには、`EventDetectorFactory`を継承したScriptableObjectで`CreateDetector(InputIntegration inputIntegration = null)`を実装し、新しい`IEventDetector`を返します。実行時の検知処理は`IsTriggered()`に実装し、カウンターや時刻などの状態は共有アセットではなく検知インスタンスに保持してください。`null`を返すと、そのFactoryの検知は無効になります。作成したアセットを開閉いずれかの配列に設定します。検知インスタンスはSmartDebugの初期化時に生成されます。自動選択された`InputIntegration`が各Factoryへ直接渡され、標準Factoryはその`CreateKeyDetector`または`CreateMultiTapDetector`を呼びます。静的な生成処理の登録は行いません。
+
+Factoryアセット導入前に作成した設定は、従来と同じ条件のアセットを作成し、**Open Events**と **Close Events**へ設定する必要があります。
 
 手動で初期化する場合は **Auto Initialize**を無効にし、`SmartDebug.Instance`を参照する前に`SmartDebug.Initialize()`を呼び出します。明示的な初期化はこの設定にかかわらず実行できます。設定が無効な場合、`Instance`の参照だけでは初期化しません。設定アセットは、手動初期化でもPreloaded Assetsへの登録が必要です。
 
@@ -193,8 +199,7 @@ InstantReplayのセットアップ手順に従い、依存関係を解決する�
 | **Auto Generate EventSystem** | EventSystemがない場合に生成。 |
 | **Show Error Indicator** | メニューを閉じている間にエラー表示を出す。 |
 | **Max Log Entries** | 保存済みログと受信待ちログの上限。既定値は`1000`。 |
-| **Open / Close Shortcut** | キーボードのショートカットを設定。 |
-| **Open Tap Event** | タッチ操作を設定。 |
+| **Open / Close Events** | キー・タップ・独自条件の検知用Factoryアセットを設定。 |
 | **Main Tab Contents** | メニューに表示するタブを選択。 |
 | **Canvas Sorting Order** | オーバーレイのCanvasの描画順。既定値は`100`。 |
 | **Bug Reporter** | 不具合報告の送信先を選択。 |
@@ -205,7 +210,7 @@ InstantReplayのセットアップ手順に従い、依存関係を解決する�
 
 ### 入力方式
 
-従来の入力方式はInput Systemなしで動作します。Input Systemをインストールし、**Player Settings → Active Input Handling**で有効にすると、`Unity.SmartDebugger.InputSystem`が自動で有効になります。**Both**の場合、SmartDebuggerはInput Systemを使用します。
+Legacy InputはInput Systemなしで動作します。Input Systemをインストールし、**Player Settings → Active Input Handling**で有効にすると、SmartDebuggerはInput System連携を自動で使用します。**Both**の場合もInput Systemを使用します。入力連携の選択と初期化は、DetectorとEventSystemを生成する前に`SmartDebug.Awake()`で行います。既存のEventSystemは変更しません。
 
 ### リリースビルド
 
