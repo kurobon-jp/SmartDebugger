@@ -2,7 +2,6 @@
   "dependencies": {
     "com.github.kurobon.simple_scroll": "https://github.com/kurobon-jp/SimpleScroll.git?path=Assets/",
     "com.unity.2d.sprite": "1.0.0",
-    "com.unity.collab-proxy": "1.17.7",
     "com.unity.device-simulator.devices": "1.0.1",
     "com.unity.ide.rider": "3.0.38",
     "com.unity.test-framework": "1.4.6",
@@ -41,7 +40,9 @@
     {
       "name": "OpenUPM",
       "url": "https://package.openupm.com",
-      "scopes": ["org.nuget"]
+      "scopes": [
+        "org.nuget"
+      ]
     }
   ]
 }
