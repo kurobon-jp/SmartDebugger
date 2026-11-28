@@ -19,7 +19,7 @@ public class Demo : MonoBehaviour
         SmartDebug.Instance.AddFieldLayout(_cameraFields);
         SmartDebug.Instance.AddFieldLayout(_supportedTypeFields);
         
-        var keyEvent = SDSettings.Instance.OpenEvents?.OfType<KeyEventDetectorFactory>().FirstOrDefault();
+        var keyEvent = SDSettings.Instance.OpenEvents?.OfType<KeyEventDetectorFactory>().FirstOrDefault(factory => factory.Shortcut.IsEnable);
         _textMesh.text = keyEvent != null
             ? $"Press {keyEvent.Shortcut}"
             : "Use the configured gesture to open SmartDebugger";
