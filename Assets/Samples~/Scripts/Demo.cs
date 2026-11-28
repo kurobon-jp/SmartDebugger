@@ -19,10 +19,20 @@ public class Demo : MonoBehaviour
         SmartDebug.Instance.AddFieldLayout(_cameraFields);
         SmartDebug.Instance.AddFieldLayout(_supportedTypeFields);
         
-        var keyEvent = SDSettings.Instance.OpenEvents?.OfType<KeyEventDetectorFactory>().FirstOrDefault(factory => factory.Shortcut.IsEnable);
+        var openEvents = SDSettings.Instance.OpenEvents;
+        var keyEvent = openEvents?.OfType<KeyEventDetectorFactory>()
+            .FirstOrDefault(factory => factory.Shortcut.IsEnable);
+        var hasOtherInput = openEvents?.Any(factory => factory != null && (factory switch
+        {
+            KeyEventDetectorFactory => false,
+            MultiTapEventDetectorFactory tap => tap.TapEvent.IsEnable,
+            _ => true
+        })) == true;
         _textMesh.text = keyEvent != null
             ? $"Press {keyEvent.Shortcut}"
-            : "Use the configured gesture to open SmartDebugger";
+            : hasOtherInput
+                ? "Use the configured input to open SmartDebugger"
+                : "Automatic opening is disabled. Configure Open Events in SDSettings.";
     }
 
     private void Update()
